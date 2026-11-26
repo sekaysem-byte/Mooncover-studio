@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mooncover AI Studio</title>
+<meta name="description" content="Mooncover Trendyol mağazası için yerel ürün inceleme ve satış analizi paneli (demo).">
+<meta name="theme-color" content="#1d2340">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mooncover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{
+  --bg:#f5f3ee; --card:#ffffff; --ink:#1d2340; --muted:#5d6380; --line:#e3e0d7;
+  --moon:#f2c14e; --navy:#1d2340; --ok:#2f7d4f; --warn:#b26a00; --bad:#b3261e; --info:#2b5fb3;
+  --okbg:#e6f3ea; --warnbg:#fdf1dc; --badbg:#fbe6e4; --infobg:#e7eefb;
+  --r:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+  font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  -webkit-text-size-adjust:100%; overflow-x:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;
+  padding:calc(env(safe-area-inset-top) + 10px) 16px 10px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand svg{flex:none}
+.brand h1{font-size:17px;margin:0;line-height:1.2}
+.brand small{display:block;font-size:12px;opacity:.8;font-weight:400}
+.pill{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:rgba(255,255,255,.14);margin-top:6px}
+main{padding:14px 14px calc(84px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto}
+h2{font-size:18px;margin:6px 2px 10px}
+h3{font-size:15px;margin:0 0 6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px}
+.kpi b{display:block;font-size:22px;line-height:1.1}
+.kpi span{font-size:13px;color:var(--muted)}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;margin:0 4px 4px 0;white-space:nowrap}
+.t-ok{background:var(--okbg);color:var(--ok)} .t-warn{background:var(--warnbg);color:var(--warn)}
+.t-bad{background:var(--badbg);color:var(--bad)} .t-info{background:var(--infobg);color:var(--info)}
+.t-mut{background:#eeece6;color:var(--muted)}
+ul.facts{list-style:none;margin:8px 0 0;padding:0}
+ul.facts li{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-top:1px dashed var(--line);font-size:14px}
+ul.facts li .tag{flex:none;margin-top:1px}
+ul.facts li div{min-width:0;overflow-wrap:anywhere}
+a{color:var(--info);overflow-wrap:anywhere}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:1px solid var(--navy);background:var(--navy);color:#fff;border-radius:10px;padding:10px 14px;font-weight:600;min-height:44px;cursor:pointer}
+.btn.sec{background:#fff;color:var(--navy)}
+.btn.danger{background:#fff;color:var(--bad);border-color:var(--bad)}
+.btn.sm{padding:6px 10px;min-height:36px;font-size:14px}
+label{display:block;font-size:13px;color:var(--muted);margin:8px 0 3px}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff;min-height:44px;font-size:16px}
+textarea{min-height:70px;resize:vertical}
+.form2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:7px 4px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap}
+.note{font-size:13px;padding:10px 12px;border-radius:10px;background:var(--infobg);color:#20457f;margin:8px 0}
+.warnbox{font-size:13px;padding:10px 12px;border-radius:10px;background:var(--warnbg);color:#7a4900;margin:8px 0}
+.badbox{font-size:13px;padding:10px 12px;border-radius:10px;background:var(--badbg);color:#8a1c16;margin:8px 0}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#fff;border-top:1px solid var(--line);
+  display:grid;grid-template-columns:repeat(6,1fr);padding-bottom:env(safe-area-inset-bottom)}
+nav button{border:0;background:none;padding:8px 0 7px;font-size:12px;color:var(--muted);min-height:56px;cursor:pointer}
+nav button i{display:block;font-style:normal;font-size:19px;line-height:1.2}
+nav button.on{color:var(--navy);font-weight:700}
+nav button.on i{transform:scale(1.08)}
+.prodhead{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.prodhead h3{overflow-wrap:anywhere}
+.status-sel{width:auto;min-height:36px;padding:4px 8px;font-size:14px}
+details summary{cursor:pointer;font-weight:600;padding:4px 0;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details summary:after{content:" ▾";color:var(--muted)}
+details[open] summary:after{content:" ▴"}
+.hidden{display:none!important}
+.toast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom));transform:translateX(-50%);
+  background:var(--navy);color:#fff;padding:10px 14px;border-radius:10px;font-size:14px;z-index:9;max-width:90vw}
+@media (max-width:360px){ .form2{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#2c3563"/><path d="M40 14a20 20 0 1 0 10 30A16 16 0 1 1 40 14z" fill="#f2c14e"/></svg>
+    <div><h1>Mooncover AI Studio <small>Ürün inceleme · satış analizi · V1.1 demo</small></h1></div>
+  </div>
+  <span class="pill" id="storeState">Veriler yalnız bu cihazda</span>
+</header>
+
+<main id="app"></main>
+
+<nav id="nav">
+  <button data-t="ozet" class="on"><i>◐</i>Özet</button>
+  <button data-t="urun"><i>▦</i>Ürünler</button>
+  <button data-t="rakip"><i>⇄</i>Rakip</button>
+  <button data-t="gorev"><i>✓</i>Görevler</button>
+  <button data-t="satis"><i>₺</i>Satış</button>
+  <button data-t="yedek"><i>⤓</i>Yedek</button>
+</nav>
+
+<script>
+"use strict";
+/* ---------- Sabit kaynak verisi (kamuya açık, 26.11.2026 okundu) ---------- */
+var SRC_DATE = "26.11.2026";
+var TY = "https://www.trendyol.com/m-mooncover/";
+var SEED_PRODUCTS = [
+  {id:"1115488640", ad:"Kadın Uzun Kollu Pamuklu Pijama Takımı – Düğmeli, Cep Detaylı (Gri)", kat:"Kadın pijama",
+   url:TY+"kadin-uzun-kollu-pamuklu-pijama-takimi-dugmeli-cep-detayli-alt-ust-takim-p-1115488640",
+   sayfa:"yayinda", fiyat:602.59, fiyatNot:"sepette fiyat; liste 834,63 TL", kumas:"%50 pamuk, %50 polyester",
+   baslikPamuk:true, gorev:"Kumaş bileşimi teyidi"},
+  {id:"903221613", ad:"Sweatshirt (ürün adı sayfadan okunamadı)", kat:"Sweatshirt",
+   url:TY+"x-p-903221613", sayfa:"kaldirilmis", fiyat:null, kumas:null, gorev:"Beden/kalıp teyidi"},
+  {id:"885473984", ad:"Erkek Kışlık Pijama Takımı – Düğmeli, Hastane Hediyelik (Antrasit)", kat:"Erkek pijama",
+   url:TY+"mooncover-erkek-kislik-pijama-takimi-dugmeli-hastane-hediyelik-antrasit-p-885473984",
+   sayfa:"yayinda", fiyat:972.76, kumas:"%50 pamuk, %50 polyester", hastane:true, gorev:"Hastane kullanım hipotezi"},
+  {id:"889687444", ad:"Kadın Pamuklu Pijama Takımı – Kısa Kollu, Uzun Alt, Çok Renkli Baskılı", kat:"Kadın pijama (yazlık)",
+   url:TY+"mooncover-kadin-pamuklu-pijama-takimi-kisa-kollu-uzun-alt-cok-renkli-baskili-p-889687444",
+   sayfa:"arama", fiyat:null, kumas:"%100 pamuk (ürün açıklamasında)", sezon:"yaz"},
+  {id:"992325517", ad:"Kadın Yumuşacık Kışlık Çiçek Desenli Pijama Takımı (Yeşil)", kat:"Kadın pijama (kışlık)",
+   url:TY+"mooncover-kadin-yumusacik-kislik-cicek-desenli-pijama-takimi-yesil-p-992325517",
+   sayfa:"arama", fiyat:null, kumas:null},
+  {id:"891762607", ad:"Kadın Kışlık Pijama Takımı – Nakışlı Anne-Kız (Açık Gri)", kat:"Kadın pijama (kışlık)",
+   url:TY+"mooncover-kadin-kislik-pijama-takimi-nakisli-anne-kiz-acik-gri-p-891762607",
+   sayfa:"arama", fiyat:null, kumas:"pamuklu, içi polar (açıklamada; oran yok)", set:"892749512"},
+  {id:"892749512", ad:"Kız Çocuk Kışlık Pijama Takımı – Anne-Kız Kombinli (Somon)", kat:"Çocuk pijama",
+   url:TY+"mooncover-kiz-cocuk-kislik-pijama-takimi-anne-kiz-kombinli-somon-p-892749512",
+   sayfa:"arama", fiyat:null, kumas:"pamuklu (açıklamada; oran yok)", set:"891762607"},
+  {id:"1063893668", ad:"Kadın Üstü Ceketli Pijama Takımı – Cipria (Pudra Pembe)", kat:"Kadın pijama",
+   url:TY+"mooncover-kadin-ustu-ceketli-pijama-takimi-yumusak-dokulu-cipria-pudra-pembe-p-1063893668",
+   sayfa:"arama", fiyat:null, kumas:"%50 pamuk, %50 polyester"},
+  {id:"1238450551", ad:"Erkek Kışlık Pijama Takımı – Gri, Düğmeli Yaka, Ekose Pantolon", kat:"Erkek pijama",
+   url:TY+"moon-cover-erkek-kislik-pijama-takimi-gri-uzun-kollu-dugmeli-yaka-ekose-pantolon-rahat-kalip-p-1238450551",
+   sayfa:"arama", fiyat:null, kumas:"%50 pamuk, %50 polyester", model:"186 cm / 80 kg manken"}
+];
+var SEED_TASKS = [
+  {k:"t1", pid:"1115488640", b:"Kumaş bileşimini teyit et", d:"Başlıkta “Pamuklu”, sayfada %50 pamuk / %50 polyester yazıyor. Etiketle karşılaştır; gerekirse başlığı “pamuk karışımlı” yap."},
+  {k:"t2", pid:"903221613", b:"Sweatshirt ilanının durumunu kontrol et", d:"Ürün sayfası 26.11.2026'da 410 (kaldırılmış) döndü. Satıcı panelinde ilan pasif mi, silinmiş mi bak; yeniden listelenecekse beden/kalıp tablosunu ekle."},
+  {k:"t3", pid:"903221613", b:"Beden / kalıp tablosu hazırla", d:"Ölçü tablosu (göğüs, boy, kol) ve manken bilgisi. Kalıp “dar / normal / bol” net yazılsın."},
+  {k:"t4", pid:"885473984", b:"“Hastane” kullanım hipotezini test et", d:"Başlıkta “Hastane Hediyelik” var. Bu kullanımı satışın getirdiğine dair veri yok: 2–4 hafta görüntülenme/sipariş girip başlıksız bir varyantla kıyasla."},
+  {k:"t5", pid:"", b:"Rakip fiyatlarını kaynak ve tarihle gir", d:"Her ürün için en az 2 benzer ilan: fiyat, puan, yorum sayısı, link, tarih. Tarih yoksa kıyas yapılmaz."},
+  {k:"t6", pid:"", b:"İlk satış verisini elle gir", d:"Satıcı panelinden son 30 gün: görüntülenme, sipariş, iade, fiyat, maliyet, komisyon, kargo, reklam."},
+  {k:"t7", pid:"891762607", b:"Anne-kız setini birlikte sun", d:"891762607 (kadın) ve 892749512 (kız çocuk) aynı kombin. Birbirine link/“birlikte al” görselinin olup olmadığını kontrol et."}
+];
+
+/* ---------- Depolama (yerel, try/catch) ---------- */
+var KEY = "mooncover-studio-v1";
+var memStore = null, canStore = true;
+function blank(){ return {v:1, tasks:{}, comp:{}, sales:{}, notes:{}, extra:[], updated:null}; }
+function load(){
+  try{ var s = localStorage.getItem(KEY); return s ? Object.assign(blank(), JSON.parse(s)) : blank(); }
+  catch(e){ canStore=false; return memStore || blank(); }
+}
+function save(){
+  S.updated = new Date().toISOString();
+  try{ localStorage.setItem(KEY, JSON.stringify(S)); }
+  catch(e){ canStore=false; memStore=S; }
+  paintStoreState();
+}
+var S = load();
+var view = "ozet", selPid = SEED_PRODUCTS[0].id;
+
+/* ---------- Yardımcılar ---------- */
+function $(s,r){return (r||document).querySelector(s)}
+function esc(x){return String(x==null?"":x).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+var nf = new Intl.NumberFormat("tr-TR",{maximumFractionDigits:2,minimumFractionDigits:2});
+var nf0 = new Intl.NumberFormat("tr-TR",{maximumFractionDigits:0});
+function tl(x){return x==null||isNaN(x)?"—":nf.format(x)+" TL"}
+function pct(x){return x==null||isNaN(x)||!isFinite(x)?"—":"%"+new Intl.NumberFormat("tr-TR",{maximumFractionDigits:1}).format(x*100)}
+function num(v){ if(v===""||v==null) return null; var n=Number(String(v).replace(/\./g,"").replace(",",".")); return isFinite(n)?n:NaN; }
+function products(){ return SEED_PRODUCTS.concat(S.extra||[]); }
+function prod(id){ return products().filter(function(p){return p.id===id})[0]; }
+function toast(m){ var t=document.createElement("div"); t.className="toast"; t.textContent=m; document.body.appendChild(t); setTimeout(function(){t.remove()},2200); }
+function paintStoreState(){
+  $("#storeState").textContent = canStore ? ("Veriler yalnız bu cihazda" + (S.updated? " · son kayıt "+new Date(S.updated).toLocaleString("tr-TR",{dateStyle:"short",timeStyle:"short"}):""))
+    : "Uyarı: tarayıcı kaydı kapalı — çıkmadan JSON yedek alın";
+}
+function prodOptions(sel){ return products().map(function(p){return '<option value="'+p.id+'"'+(p.id===sel?" selected":"")+'>'+esc(p.id+" · "+p.ad.slice(0,42))+'</option>'}).join(""); }
+
+/* ---------- Kural tabanlı inceleme (kanıt / varsayım / veri bekleniyor) ---------- */
+function review(p){
+  var f=[];
+  if(p.sayfa==="yayinda") f.push(["ok","Kanıt","Ürün sayfası yayında ("+SRC_DATE+" okundu). <a href='"+p.url+"' target='_blank' rel='noopener'>Trendyol'da aç</a>"]);
+  else if(p.sayfa==="kaldirilmis") f.push(["bad","Kanıt","Ürün sayfası 410 (kaldırılmış) döndü — "+SRC_DATE+". Satış yapılamıyor olabilir; satıcı panelinden teyit edin."]);
+  else if(p.sayfa==="arama") f.push(["info","Kanıt","Arama sonucunda mağaza ürünü olarak listeleniyor ("+SRC_DATE+"); sayfa ayrıntıları okunmadı. <a href='"+p.url+"' target='_blank' rel='noopener'>Aç</a>"]);
+  else f.push(["mut","Veri bekleniyor","Bu ürün elle eklendi; kaynak girilmedi."]);
+  if(p.fiyat!=null) f.push(["ok","Kanıt","Fiyat "+tl(p.fiyat)+(p.fiyatNot?" ("+esc(p.fiyatNot)+")":"")+" — "+SRC_DATE+"."]);
+  else f.push(["mut","Veri bekleniyor","Güncel fiyat okunmadı; fiyat kıyası ve katkı hesabı için Satış sekmesine girin."]);
+  if(p.kumas) f.push(["ok","Kanıt","Kumaş: "+esc(p.kumas)+"."]); else f.push(["warn","Varsayım","Kumaş bileşimi bilinmiyor — teyit gerekli."]);
+  if(p.baslikPamuk && p.kumas && /polyester/i.test(p.kumas)) f.push(["warn","Varsayım","Başlıkta “Pamuklu” geçiyor ama karışım %50 polyester. İade/yorum riski olabilir; etiketle teyit edin."]);
+  if(p.hastane) f.push(["warn","Varsayım","“Hastane hediyelik” kullanım hipotezi: başlıkta var, satışa etkisini gösteren veri yok."]);
+  if(p.kat==="Sweatshirt") f.push(["warn","Varsayım","Beden/kalıp bilgisi teyit edilmeli (ilan yeniden açılırsa ölçü tablosu şart)."]);
+  if(p.sezon==="yaz") f.push(["info","Varsayım","Yazlık ürün; Kasım–Şubat döneminde talep düşük olabilir. Reklam bütçesini buna göre planlayın."]);
+  if(p.set) f.push(["info","Varsayım","Anne-kız kombininin parçası (eşi: "+esc(p.set)+"). Birlikte sunum satış fırsatı olabilir."]);
+  if(p.model) f.push(["ok","Kanıt","Manken bilgisi: "+esc(p.model)+"."]);
+  var comps=(S.comp[p.id]||[]); f.push(comps.length? ["ok","Kanıt",comps.length+" rakip kaydı girildi (Rakip sekmesi)."] : ["mut","Veri bekleniyor","Rakip kaydı yok."]);
+  var sal=S.sales[p.id]; f.push(sal&&sal.length? ["ok","Kanıt",sal.length+" dönem satış verisi girildi."] : ["mut","Veri bekleniyor","Satış/görüntülenme verisi yok — tahmini kâr gösterilmez."]);
+  return f;
+}
+function factsHtml(f){ return '<ul class="facts">'+f.map(function(x){return '<li><span class="tag t-'+x[0]+'">'+x[1]+'</span><div>'+x[2]+'</div></li>'}).join("")+'</ul>'; }
+
+/* ---------- Satış hesabı (eksik/tutarsız ise hesap yok) ---------- */
+var SALES_FIELDS = [
+  ["donem","Dönem (ör. Kasım 2026 / 1. hafta)","text"],["tarih","Dönem başlangıcı","date"],["gor","Görüntülenme","n"],["sip","Sipariş (adet)","n"],["iade","İade (adet)","n"],
+  ["fiyat","Satış fiyatı / adet (TL, KDV dahil)","n"],["maliyet","Ürün maliyeti / adet (TL)","n"],["kom","Komisyon oranı (%)","n"],
+  ["kargo","Kargo / sipariş (TL)","n"],["reklam","Reklam toplamı (TL)","n"]
+];
+function calc(r){
+  var need=["gor","sip","iade","fiyat","maliyet","kom","kargo","reklam"], miss=[], bad=[];
+  need.forEach(function(k){ var v=r[k]; if(v==null||v==="") miss.push(k); else if(isNaN(v)||v<0) bad.push(k+" geçersiz"); });
+  if(!miss.length && !bad.length){
+    if(r.sip>r.gor) bad.push("sipariş görüntülenmeden fazla");
+    if(r.iade>r.sip) bad.push("iade siparişten fazla");
+    if(r.kom>100) bad.push("komisyon %100'den büyük");
+    if(r.sip===0) bad.push("sipariş 0 — oran hesaplanamaz");
+  }
+  if(miss.length||bad.length) return {ok:false, miss:miss, bad:bad};
+  var net=r.sip-r.iade, ciro=net*r.fiyat, kom=ciro*r.kom/100, mal=net*r.maliyet, kar=r.sip*r.kargo;
+  var katki=ciro-kom-mal-kar-r.reklam;
+  return {ok:true, net:net, donusum:r.sip/r.gor, iadeO:r.iade/r.sip, ciro:ciro, kom:kom, mal:mal, kargo:kar, reklam:r.reklam,
+    katki:katki, katkiAdet: net? katki/net : null, roas: r.reklam? ciro/r.reklam : null};
+}
+/* Dönemler: tarihlileri tarihe göre, tarihsizleri giriş sırasına göre sıralar; i = kayıttaki asıl sıra */
+function periods(pid){
+  return (S.sales[pid]||[]).map(function(r,i){return {r:r,i:i,c:calc(r)}}).sort(function(a,b){
+    if(a.r.tarih&&b.r.tarih) return a.r.tarih<b.r.tarih?-1:a.r.tarih>b.r.tarih?1:a.i-b.i;
+    if(a.r.tarih) return -1; if(b.r.tarih) return 1; return a.i-b.i; });
+}
+function pname(x){ return x.r.donem || (x.r.tarih? x.r.tarih.split("-").reverse().join(".") : "Dönem "+(x.i+1)); }
+/* Son iki eksiksiz dönemden sinyaller */
+function trend(pid){
+  var ok=periods(pid).filter(function(x){return x.c.ok}); if(!ok.length) return null;
+  var last=ok[ok.length-1], prev=ok.length>1?ok[ok.length-2]:null, L=last.c, P=prev&&prev.c;
+  return {last:last, prev:prev, n:ok.length,
+    zarar: L.katki<0,
+    iadeUp: !!P && (L.iadeO-P.iadeO)>=0.03,
+    donDown: !!P && P.donusum>0 && L.donusum<P.donusum*0.8,
+    katkiDelta: P? L.katki-P.katki : null};
+}
+function delta(v,isPct){ if(v==null) return ""; var up=v>0, s=isPct? (Math.abs(v*100).toFixed(1).replace(".",",")+" puan") : tl(Math.abs(v));
+  return ' <span class="small" style="color:var(--muted)">'+(v===0?"=":(up?"▲ ":"▼ ")+s)+'</span>'; }
+var LABEL = {gor:"görüntülenme",sip:"sipariş",iade:"iade",fiyat:"fiyat",maliyet:"maliyet",kom:"komisyon",kargo:"kargo",reklam:"reklam"};
+
+/* ---------- Ekranlar ---------- */
+function vOzet(){
+  var ps=products(), t=taskStates(), done=t.filter(function(x){return x.s==="bitti"}).length;
+  var withSales=ps.filter(function(p){return (S.sales[p.id]||[]).length}).length;
+  var withComp=ps.filter(function(p){return (S.comp[p.id]||[]).length}).length;
+  var totK=0, anyK=false;
+  ps.forEach(function(p){ (S.sales[p.id]||[]).forEach(function(r){ var c=calc(r); if(c.ok){totK+=c.katki; anyK=true;} }); });
+  var h='<h2>Bugünün özeti</h2><div class="grid2">'+
+    kpi(ps.length,"ürün izleniyor")+kpi(done+" / "+t.length,"görev tamamlandı")+
+    kpi(withComp,"üründe rakip kaydı")+kpi(withSales,"üründe satış verisi")+'</div>';
+  h+='<div class="card" style="margin-top:12px"><h3>Tahmini katkı (girilen tüm dönemler)</h3>'+
+    (anyK? '<b style="font-size:22px;color:'+(totK>=0?'var(--ok)':'var(--bad)')+'">'+tl(totK)+'</b><div class="small muted">Yalnız eksiksiz ve tutarlı girişlerden. KDV, iade komisyon iadesi ve sabit giderler dahil değil.</div>'
+      : '<span class="tag t-mut">Veri bekleniyor</span><div class="small muted">Satış sekmesinden en az bir eksiksiz dönem girilince hesaplanır. Tahmin uydurulmaz.</div>')+'</div>';
+  h+=rankCard(ps);
+  var alarms=ps.filter(function(p){return p.sayfa==="kaldirilmis"});
+  if(alarms.length) h+='<div class="badbox"><b>Dikkat:</b> '+alarms.map(function(p){return esc(p.id)}).join(", ")+' numaralı ürün sayfası kaldırılmış görünüyor (410, '+SRC_DATE+').</div>';
+  var open=t.filter(function(x){return x.s!=="bitti"}).slice(0,3);
+  h+='<div class="card"><h3>Sıradaki görevler</h3>'+(open.length? open.map(function(x){return '<div style="padding:6px 0;border-top:1px dashed var(--line)">'+stTag(x.s)+' '+esc(x.b)+'</div>'}).join(""):'<span class="muted">Hepsi tamam.</span>')+
+    '<div class="row" style="margin-top:8px"><button class="btn sec sm" onclick="go(\'gorev\')">Tüm görevler</button></div></div>';
+  h+='<div class="note">Bu demo internete veri göndermez. Ürün bilgileri Trendyol\'un kamuya açık sayfalarından '+SRC_DATE+' tarihinde okundu; satış rakamları yalnızca sizin girdiklerinizdir.</div>';
+  return h;
+}
+function rankCard(ps){
+  var rows=ps.map(function(p){return {p:p,t:trend(p.id)}}).filter(function(x){return x.t});
+  var h='<div class="card"><h3>Ürün sıralaması (her ürünün son eksiksiz dönemi)</h3>';
+  if(!rows.length) return h+'<span class="tag t-mut">Veri bekleniyor</span><div class="small muted">Satış sekmesinde en az bir eksiksiz dönem girilince sıralama çıkar.</div></div>';
+  function line(x,extra){ return '<div style="padding:7px 0;border-top:1px dashed var(--line)"><a href="#" onclick="selPid=\''+x.p.id+'\';go(\'satis\');return false">'+esc(x.p.ad)+'</a>'+
+    '<div class="small muted">'+esc(pname(x.t.last))+' · katkı '+tl(x.t.last.c.katki)+(extra||"")+'</div></div>'; }
+  var top=rows.filter(function(x){return x.t.last.c.katki>0}).sort(function(a,b){return b.t.last.c.katki-a.t.last.c.katki}).slice(0,3);
+  var loss=rows.filter(function(x){return x.t.zarar}).sort(function(a,b){return a.t.last.c.katki-b.t.last.c.katki});
+  var iade=rows.filter(function(x){return x.t.iadeUp});
+  var don=rows.filter(function(x){return x.t.donDown});
+  function sec(tag,cls,list,ex,empty){ return '<div style="margin-top:10px"><span class="tag '+cls+'">'+tag+' ('+list.length+')</span>'+(list.length? list.map(function(x){return line(x,ex&&ex(x))}).join("") : '<div class="small muted">'+empty+'</div>')+'</div>'; }
+  h+=sec("En çok kazandıran","t-ok",top,null,"Pozitif katkılı ürün yok.");
+  h+=sec("Zarar ettiren","t-bad",loss,null,"Zarar eden ürün yok.");
+  h+=sec("İadesi yükselen","t-warn",iade,function(x){return " · iade "+pct(x.t.prev.c.iadeO)+" → "+pct(x.t.last.c.iadeO)},"Önceki döneme göre 3 puandan fazla artan yok (en az 2 dönem gerekir).");
+  h+=sec("Dönüşümü düşen","t-warn",don,function(x){return " · dönüşüm "+pct(x.t.prev.c.donusum)+" → "+pct(x.t.last.c.donusum)},"%20'den fazla düşen yok (en az 2 dönem gerekir).");
+  return h+'</div>';
+}
+function trendCard(pid){
+  var ok=periods(pid).filter(function(x){return x.c.ok});
+  if(ok.length<2) return '<div class="small muted" style="margin-top:8px">Trend için bu üründe en az 2 eksiksiz dönem gerekir ('+ok.length+' var).</div>';
+  var mx=Math.max.apply(null,ok.map(function(x){return Math.abs(x.c.katki)}))||1;
+  var h='<div style="margin-top:12px"><b>Trend</b><table style="margin-top:6px"><tr><th>Dönem</th><th class="n">Dönüşüm</th><th class="n">İade</th><th class="n">Katkı</th></tr>';
+  ok.forEach(function(x,k){ var pv=k?ok[k-1].c:null;
+    h+='<tr><td>'+esc(pname(x))+'<div style="height:8px;border-radius:4px;margin-top:4px;background:'+(x.c.katki>=0?'var(--ok)':'var(--bad)')+';width:'+Math.max(3,Math.round(Math.abs(x.c.katki)/mx*100))+'%"></div></td>'+
+      '<td class="n">'+pct(x.c.donusum)+(pv?'<div>'+delta(x.c.donusum-pv.donusum,true)+'</div>':'')+'</td>'+
+      '<td class="n">'+pct(x.c.iadeO)+(pv?'<div>'+delta(x.c.iadeO-pv.iadeO,true)+'</div>':'')+'</td>'+
+      '<td class="n">'+tl(x.c.katki)+(pv?'<div>'+delta(x.c.katki-pv.katki,false)+'</div>':'')+'</td></tr>'; });
+  var t=trend(pid), msg=[];
+  if(t.zarar) msg.push("son dönemde zarar");
+  if(t.iadeUp) msg.push("iade oranı 3 puandan fazla arttı");
+  if(t.donDown) msg.push("dönüşüm %20'den fazla düştü");
+  return h+'</table>'+(msg.length?'<div class="warnbox"><b>Dikkat:</b> '+msg.join(", ")+'.</div>':'<div class="note">Son iki dönemde alarm yok.</div>')+'</div>';
+}
+function kpi(v,l){return '<div class="kpi"><b>'+esc(v)+'</b><span>'+esc(l)+'</span></div>'}
+
+function vUrun(){
+  var h='<h2>Ürün inceleme</h2><div class="small muted" style="margin:-4px 2px 10px">Yeşil = kaynaklı kanıt · turuncu = varsayım/teyit · gri = veri bekleniyor</div>';
+  products().forEach(function(p){
+    var f=review(p);
+    h+='<div class="card"><div class="prodhead"><h3>'+esc(p.ad)+'</h3></div>'+
+      '<div class="small muted">#'+esc(p.id)+' · '+esc(p.kat||"")+'</div>'+
+      '<details'+(p.id===selPid?' open':'')+'><summary>İnceleme ('+f.length+')</summary>'+factsHtml(f)+
+      '<label for="n_'+p.id+'">Not</label><textarea id="n_'+p.id+'" data-note="'+p.id+'" placeholder="Bu ürünle ilgili notunuz">'+esc(S.notes[p.id]||"")+'</textarea>'+
+      '<div class="row" style="margin-top:8px"><button class="btn sec sm" onclick="selPid=\''+p.id+'\';go(\'rakip\')">Rakip ekle</button><button class="btn sec sm" onclick="selPid=\''+p.id+'\';go(\'satis\')">Satış gir</button>'+
+      (p.elle?'<button class="btn danger sm" onclick="delProd(\''+p.id+'\')">Sil</button>':'')+'</div></details></div>';
+  });
+  h+='<div class="card"><h3>Ürün ekle</h3><div class="form2"><div><label>Trendyol ürün no</label><input id="np_id" inputmode="numeric"></div><div><label>Kategori</label><input id="np_kat"></div></div>'+
+    '<label>Ürün adı</label><input id="np_ad"><label>Kumaş (biliniyorsa)</label><input id="np_kumas">'+
+    '<div class="row" style="margin-top:10px"><button class="btn" onclick="addProd()">Ekle</button></div></div>';
+  return h;
+}
+function addProd(){
+  var id=$("#np_id").value.trim(), ad=$("#np_ad").value.trim();
+  if(!/^\d{5,12}$/.test(id)) return toast("Ürün no 5–12 haneli olmalı");
+  if(!ad) return toast("Ürün adı gerekli");
+  if(prod(id)) return toast("Bu ürün zaten listede");
+  S.extra.push({id:id, ad:ad, kat:$("#np_kat").value.trim(), kumas:$("#np_kumas").value.trim()||null, url:TY+"x-p-"+id, sayfa:"elle", fiyat:null, elle:true});
+  save(); render(); toast("Ürün eklendi");
+}
+function delProd(id){ S.extra=S.extra.filter(function(p){return p.id!==id}); delete S.comp[id]; delete S.sales[id]; delete S.notes[id]; save(); render(); }
+
+function vRakip(){
+  var p=prod(selPid), list=S.comp[selPid]||[];
+  var h='<h2>Rakip kıyası</h2><div class="card"><label for="rk_p">Ürün</label><select id="rk_p" onchange="selPid=this.value;render()">'+prodOptions(selPid)+'</select>';
+  var ours = p.fiyat;
+  var dated=list.filter(function(c){return c.fiyat!=null&&c.tarih&&c.kaynak});
+  if(!list.length) h+='<div style="margin-top:10px"><span class="tag t-mut">Veri bekleniyor</span><div class="small muted">Bu ürün için rakip girilmedi. Kaynak linki ve tarih olmadan kıyas yapılmaz.</div></div>';
+  else{
+    h+='<table style="margin-top:10px"><tr><th>Rakip</th><th class="n">Fiyat</th><th class="n">Puan</th><th></th></tr>'+list.map(function(c,i){
+      return '<tr><td>'+esc(c.ad)+'<div class="small muted">'+(c.kaynak?'<a href="'+esc(c.kaynak)+'" target="_blank" rel="noopener">kaynak</a>':'kaynak yok')+' · '+(c.tarih?esc(c.tarih):'tarih yok')+(c.yorum!=null?' · '+nf0.format(c.yorum)+' yorum':'')+'</div></td>'+
+      '<td class="n">'+tl(c.fiyat)+'</td><td class="n">'+(c.puan!=null?esc(c.puan):"—")+'</td><td class="n"><button class="btn danger sm" onclick="delComp('+i+')">×</button></td></tr>';}).join("")+'</table>';
+    if(ours==null) h+='<div class="warnbox">Kendi fiyatınız bilinmiyor; Satış sekmesine fiyat girilince kıyas yapılır.</div>';
+    else if(!dated.length) h+='<div class="warnbox">Kıyas için en az bir rakipte fiyat + kaynak + tarih olmalı.</div>';
+    else{
+      var ps=dated.map(function(c){return c.fiyat}).sort(function(a,b){return a-b}), med=ps.length%2?ps[(ps.length-1)/2]:(ps[ps.length/2-1]+ps[ps.length/2])/2;
+      var diff=(ours-med)/med;
+      h+='<div class="note">Sizin fiyat '+tl(ours)+' · rakip medyanı '+tl(med)+' ('+dated.length+' kaynaklı kayıt) → <b>'+(diff>=0?"%"+(diff*100).toFixed(1).replace(".",",")+" pahalı":"%"+(-diff*100).toFixed(1).replace(".",",")+" ucuz")+'</b>. Kumaş/kalite farkı bu kıyasa dahil değildir.</div>';
+    }
+  }
+  h+='</div><div class="card"><h3>Rakip ekle</h3><label>Rakip ürün / mağaza</label><input id="rc_ad">'+
+    '<div class="form2"><div><label>Fiyat (TL)</label><input id="rc_f" inputmode="decimal"></div><div><label>Puan (0–5)</label><input id="rc_p" inputmode="decimal"></div>'+
+    '<div><label>Yorum sayısı</label><input id="rc_y" inputmode="numeric"></div><div><label>Tarih</label><input id="rc_t" type="date"></div></div>'+
+    '<label>Kaynak linki</label><input id="rc_k" type="url" placeholder="https://">'+
+    '<div class="row" style="margin-top:10px"><button class="btn" onclick="addComp()">Kaydet</button></div></div>';
+  return h;
+}
+function addComp(){
+  var ad=$("#rc_ad").value.trim(); if(!ad) return toast("Rakip adı gerekli");
+  var f=num($("#rc_f").value), pu=num($("#rc_p").value), y=num($("#rc_y").value), k=$("#rc_k").value.trim(), t=$("#rc_t").value;
+  if((f!=null&&(isNaN(f)||f<0))||(pu!=null&&(isNaN(pu)||pu<0||pu>5))||(y!=null&&(isNaN(y)||y<0))) return toast("Sayı alanlarını kontrol edin");
+  if(k&&!/^https?:\/\//i.test(k)) return toast("Kaynak http(s) ile başlamalı");
+  (S.comp[selPid]=S.comp[selPid]||[]).push({ad:ad,fiyat:f,puan:pu,yorum:y,kaynak:k||null,tarih:t?t.split("-").reverse().join("."):null});
+  save(); render(); toast("Rakip kaydedildi");
+}
+function delComp(i){ S.comp[selPid].splice(i,1); save(); render(); }
+
+function taskStates(){ return SEED_TASKS.map(function(t){ var st=S.tasks[t.k]||{}; return Object.assign({}, t, {s:st.s||"bekliyor", not:st.not||""}); }); }
+function stTag(s){ return s==="bitti"?'<span class="tag t-ok">Bitti</span>':s==="yapiliyor"?'<span class="tag t-info">Yapılıyor</span>':'<span class="tag t-warn">Bekliyor</span>'; }
+function vGorev(){
+  var h='<h2>Aksiyon kartları</h2>';
+  taskStates().forEach(function(t){
+    var p=t.pid?prod(t.pid):null;
+    h+='<div class="card"><div class="prodhead"><h3>'+esc(t.b)+'</h3><select class="status-sel" data-task="'+t.k+'">'+
+      [["bekliyor","Bekliyor"],["yapiliyor","Yapılıyor"],["bitti","Bitti"]].map(function(o){return '<option value="'+o[0]+'"'+(t.s===o[0]?" selected":"")+'>'+o[1]+'</option>'}).join("")+'</select></div>'+
+      (p?'<div class="small muted">#'+esc(p.id)+' · '+esc(p.ad)+'</div>':'<div class="small muted">Tüm ürünler</div>')+
+      '<p class="small" style="margin:8px 0">'+esc(t.d)+'</p><label>Not</label><textarea data-tnote="'+t.k+'" placeholder="Ne yapıldı, ne kaldı?">'+esc(t.not)+'</textarea></div>';
+  });
+  return h;
+}
+
+function vSatis(){
+  var p=prod(selPid), list=S.sales[selPid]||[];
+  var h='<h2>Satış performansı</h2><div class="card"><label for="st_p">Ürün</label><select id="st_p" onchange="selPid=this.value;render()">'+prodOptions(selPid)+'</select>';
+  if(!list.length) h+='<div style="margin-top:10px"><span class="tag t-mut">Veri bekleniyor</span><div class="small muted">Bu ürün için dönem girilmedi.</div></div>';
+  else h+=trendCard(selPid);
+  periods(selPid).slice().reverse().forEach(function(x){
+    var r=x.r, c=x.c, i=x.i;
+    h+='<div style="border-top:1px solid var(--line);margin-top:10px;padding-top:10px"><div class="prodhead"><b>'+esc(pname(x))+(r.tarih&&r.donem?' <span class="small muted">'+esc(r.tarih.split("-").reverse().join("."))+'</span>':'')+'</b><button class="btn danger sm" onclick="delSale('+i+')">Sil</button></div>';
+    if(!c.ok){
+      h+='<div class="warnbox"><b>Hesap yapılmadı.</b> '+(c.miss.length?'Eksik: '+c.miss.map(function(k){return LABEL[k]}).join(", ")+'. ':'')+(c.bad.length?'Tutarsız: '+c.bad.map(function(k){return LABEL[k.split(" ")[0]]?k.replace(k.split(" ")[0],LABEL[k.split(" ")[0]]):k}).join(", ")+'.':'')+'</div>';
+    }else{
+      h+='<table><tr><td>Dönüşüm (sipariş/görüntülenme)</td><td class="n">'+pct(c.donusum)+'</td></tr>'+
+        '<tr><td>İade oranı</td><td class="n">'+pct(c.iadeO)+'</td></tr>'+
+        '<tr><td>Net adet</td><td class="n">'+nf0.format(c.net)+'</td></tr>'+
+        '<tr><td>Net ciro</td><td class="n">'+tl(c.ciro)+'</td></tr>'+
+        '<tr><td>− Komisyon</td><td class="n">'+tl(c.kom)+'</td></tr>'+
+        '<tr><td>− Ürün maliyeti</td><td class="n">'+tl(c.mal)+'</td></tr>'+
+        '<tr><td>− Kargo (tüm siparişler)</td><td class="n">'+tl(c.kargo)+'</td></tr>'+
+        '<tr><td>− Reklam</td><td class="n">'+tl(c.reklam)+'</td></tr>'+
+        '<tr><th>Tahmini katkı</th><th class="n" style="color:'+(c.katki>=0?'var(--ok)':'var(--bad)')+'">'+tl(c.katki)+'</th></tr>'+
+        '<tr><td>Katkı / net adet</td><td class="n">'+tl(c.katkiAdet)+'</td></tr>'+
+        '<tr><td>Reklam getirisi (ciro/reklam)</td><td class="n">'+(c.roas==null?"—":nf.format(c.roas)+"×")+'</td></tr></table>';
+      if(c.iadeO>0.15) h+='<div class="warnbox">İade oranı %15\'in üzerinde. Beden/kumaş açıklamasını kontrol edin.</div>';
+      if(c.katki<0) h+='<div class="badbox">Bu dönemde ürün zarar ettiriyor (girilen verilere göre).</div>';
+    }
+    h+='</div>';
+  });
+  h+='<div class="small muted" style="margin-top:10px">Kapsam dışı: KDV, iade edilen siparişte komisyon iadesi, iade kargo ayrımı, sabit giderler. Sonuç “tahmini katkı”dır, kâr değildir.</div></div>';
+  h+='<div class="card"><h3>Dönem ekle</h3><div class="form2">'+SALES_FIELDS.map(function(f){
+    return '<div'+(f[0]==="donem"?' style="grid-column:1/-1"':'')+'><label>'+f[1]+'</label><input id="sf_'+f[0]+'" '+(f[2]==="n"?'inputmode="decimal"':f[2]==="date"?'type="date"':'')+(f[0]==="fiyat"&&p.fiyat!=null?' value="'+String(p.fiyat).replace(".",",")+'"':'')+'></div>';}).join("")+
+    '</div><div class="row" style="margin-top:10px"><button class="btn" onclick="addSale()">Kaydet ve hesapla</button></div></div>';
+  return h;
+}
+function addSale(){
+  var r={};
+  SALES_FIELDS.forEach(function(f){ var v=$("#sf_"+f[0]).value.trim(); r[f[0]] = f[2]==="n" ? num(v) : v; });
+  if(!r.donem && !r.tarih) r.donem="Dönem "+((S.sales[selPid]||[]).length+1);
+  (S.sales[selPid]=S.sales[selPid]||[]).push(r); save(); render(); toast(calc(r).ok?"Kaydedildi ve hesaplandı":"Kaydedildi — eksik/tutarsız alan var, hesap yapılmadı");
+}
+function delSale(i){ S.sales[selPid].splice(i,1); save(); render(); }
+
+function vYedek(){
+  return '<h2>Yedek ve veri</h2><div class="card"><h3>JSON yedek al</h3><p class="small muted">Girdiğiniz rakip, satış, görev ve notlar tek dosyaya iner. Dosya sizde kalır; hiçbir yere gönderilmez.</p>'+
+  '<div class="row"><button class="btn" onclick="exportJson()">Yedeği indir</button><button class="btn sec" onclick="showJson()">Metin olarak göster</button></div><div id="expBox"></div></div>'+
+  '<div class="card"><h3>Yedekten geri yükle</h3><p class="small muted">Mevcut verilerin yerine geçer. Dosya seçin ya da yedek metnini yapıştırın.</p><input type="file" id="imp" accept="application/json,.json"><label for="impTxt">veya yedek metni</label><textarea id="impTxt" placeholder="{ &quot;uygulama&quot;: &quot;mooncover-studio&quot;, ... }"></textarea><div class="row" style="margin-top:8px"><button class="btn sec" onclick="importJson()">Geri yükle</button></div></div>'+
+  '<div class="card"><h3>Bu cihazdaki verileri sil</h3><p class="small muted">Önce yedek almanız önerilir.</p><button class="btn danger" id="resetBtn" onclick="resetAll()">Tümünü sil</button></div>'+
+  '<div class="card"><h3>Ana ekrana ekle (iPhone)</h3><ol class="small" style="padding-left:18px;margin:0"><li>Bu sayfayı Safari\'de açın.</li><li>Alttaki <b>Paylaş</b> düğmesine dokunun.</li><li><b>Ana Ekrana Ekle</b> → <b>Ekle</b>.</li></ol><p class="small muted">Uygulama bir kez açıldıktan sonra internet olmadan da açılır (çevrimdışı önbellek).</p></div>'+
+  '<div class="small muted" style="text-align:center;margin:8px 0">Mooncover AI Studio V1.1 · Klod Baba · '+SRC_DATE+'</div>';
+}
+function backupText(){ return JSON.stringify(Object.assign({uygulama:"mooncover-studio", disaAktarim:new Date().toISOString()}, S), null, 2); }
+function showJson(){
+  $("#expBox").innerHTML='<label for="expTxt">Yedek metni (kopyalayıp Notlar\'a ya da dosyaya yapıştırın)</label><textarea id="expTxt" readonly style="min-height:140px;font-size:13px"></textarea><div class="row" style="margin-top:8px"><button class="btn sec sm" onclick="copyJson()">Kopyala</button></div>';
+  $("#expTxt").value=backupText();
+}
+function copyJson(){
+  var t=$("#expTxt"); t.select();
+  try{ navigator.clipboard.writeText(t.value).then(function(){toast("Kopyalandı")},function(){toast("Metni seçip elle kopyalayın")}); }
+  catch(e){ toast("Metni seçip elle kopyalayın"); }
+}
+function exportJson(){
+  var data=backupText();
+  showJson();
+  var name="mooncover-yedek-"+new Date().toISOString().slice(0,10)+".json";
+  var blob=new Blob([data],{type:"application/json"});
+  try{
+    var file=new File([blob], name, {type:"application/json"});
+    if(navigator.canShare && navigator.canShare({files:[file]})){ navigator.share({files:[file], title:name}).catch(function(){}); return; }
+  }catch(e){}
+  var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href); a.remove();},1000); toast("Yedek indirildi");
+}
+function importJson(){
+  function apply(txt){
+    try{ var d=JSON.parse(txt); if(!d||d.uygulama!=="mooncover-studio"||d.v!==1) throw 0;
+      S=Object.assign(blank(), {tasks:d.tasks||{}, comp:d.comp||{}, sales:d.sales||{}, notes:d.notes||{}, extra:Array.isArray(d.extra)?d.extra:[]});
+      save(); render(); toast("Yedek geri yüklendi"); }
+    catch(e){ toast("Bu geçerli bir Mooncover yedeği değil"); }
+  }
+  var f=$("#imp").files[0], txt=$("#impTxt").value.trim();
+  if(f){ var rd=new FileReader(); rd.onload=function(){apply(rd.result)}; rd.readAsText(f); }
+  else if(txt) apply(txt);
+  else toast("Dosya seçin ya da yedek metnini yapıştırın");
+}
+var resetArmed=false;
+function resetAll(){
+  if(!resetArmed){ resetArmed=true; var b=$("#resetBtn"); b.textContent="Emin misiniz? Silmek için tekrar dokunun"; setTimeout(function(){resetArmed=false; var x=$("#resetBtn"); if(x) x.textContent="Tümünü sil";},5000); return; }
+  resetArmed=false; S=blank(); save(); render(); toast("Silindi");
+}
+
+/* ---------- Yönlendirme ---------- */
+var VIEWS={ozet:vOzet,urun:vUrun,rakip:vRakip,gorev:vGorev,satis:vSatis,yedek:vYedek};
+function render(){ $("#app").innerHTML=VIEWS[view](); paintStoreState(); }
+function go(v){ view=v; [].forEach.call(document.querySelectorAll("nav button"),function(b){b.classList.toggle("on",b.dataset.t===v)}); render(); window.scrollTo(0,0); }
+$("#nav").addEventListener("click",function(e){ var b=e.target.closest("button"); if(b) go(b.dataset.t); });
+document.addEventListener("change",function(e){
+  var t=e.target;
+  if(t.dataset.task){ S.tasks[t.dataset.task]=Object.assign({},S.tasks[t.dataset.task],{s:t.value}); save(); render(); }
+});
+document.addEventListener("input",function(e){
+  var t=e.target;
+  if(t.dataset.note){ S.notes[t.dataset.note]=t.value; save(); }
+  if(t.dataset.tnote){ S.tasks[t.dataset.tnote]=Object.assign({},S.tasks[t.dataset.tnote],{not:t.value}); save(); }
+});
+render();
+if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")){ try{ navigator.serviceWorker.register("sw.js").catch(function(){}); }catch(e){} }
+</script>
+</body>
+</html>
