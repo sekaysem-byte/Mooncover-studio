@@ -1,0 +1,10 @@
+{
+  "aciklama": "Mooncover ürün listesi. Sabah görevi her gün kamuya açık Trendyol sayfalarından günceller. Satış, müşteri veya sipariş bilgisi içermez.",
+  "guncelleme": "26.11.2026",
+  "urunler": [
+    {"id": "1115488640", "sayfa": "yayinda", "fiyat": 602.59, "fiyatNot": "sepette fiyat", "kontrol": "26.11.2026"},
+    {"id": "903221613", "sayfa": "kaldirilmis", "fiyat": null, "kontrol": "26.11.2026"},
+    {"id": "885473984", "sayfa": "yayinda", "fiyat": 972.76, "kontrol": "26.11.2026"},
+    {"id": "889687444"}, {"id": "992325517"}, {"id": "891762607"}, {"id": "892749512"}, {"id": "1063893668"}, {"id": "1238450551"}
+  ]
+}

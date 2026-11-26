@@ -89,7 +89,7 @@ details[open] summary:after{content:" ▴"}
 <header>
   <div class="brand">
     <svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#2c3563"/><path d="M40 14a20 20 0 1 0 10 30A16 16 0 1 1 40 14z" fill="#f2c14e"/></svg>
-    <div><h1>Mooncover AI Studio <small>Ürün inceleme · satış analizi · V1.1 demo</small></h1></div>
+    <div><h1>Mooncover AI Studio <small>Ürün inceleme · satış analizi · V1.2</small></h1></div>
   </div>
   <span class="pill" id="storeState">Veriler yalnız bu cihazda</span>
 </header>
@@ -174,7 +174,34 @@ var nf0 = new Intl.NumberFormat("tr-TR",{maximumFractionDigits:0});
 function tl(x){return x==null||isNaN(x)?"—":nf.format(x)+" TL"}
 function pct(x){return x==null||isNaN(x)||!isFinite(x)?"—":"%"+new Intl.NumberFormat("tr-TR",{maximumFractionDigits:1}).format(x*100)}
 function num(v){ if(v===""||v==null) return null; var n=Number(String(v).replace(/\./g,"").replace(",",".")); return isFinite(n)?n:NaN; }
-function products(){ return SEED_PRODUCTS.concat(S.extra||[]); }
+/* Ortak ürün listesi (urunler.json): sabah görevi her gün kamuya açık sayfalardan günceller. Satış verisi içermez. */
+var LIVE=null, LKEY="mooncover-live";
+try{ LIVE=JSON.parse(localStorage.getItem(LKEY)||"null"); }catch(e){}
+function loadLive(){
+  if(!window.fetch) return;
+  fetch("urunler.json",{cache:"no-cache"}).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(j){
+    if(!j||!Array.isArray(j.urunler)) return;
+    var changed=JSON.stringify(j)!==JSON.stringify(LIVE); LIVE=j;
+    try{ localStorage.setItem(LKEY,JSON.stringify(j)); }catch(e){}
+    if(changed) render();
+  }).catch(function(){});
+}
+function clean(x){ var o={}; ["id","ad","kat","url","sayfa","fiyat","fiyatNot","kumas","kontrol","eklendi"].forEach(function(k){ if(x[k]!==undefined) o[k]= typeof x[k]==="string"? x[k].slice(0,300) : x[k]; });
+  o.id=String(o.id||"").replace(/\D/g,""); if(o.fiyat!=null&&!(typeof o.fiyat==="number"&&isFinite(o.fiyat))) o.fiyat=null;
+  if(o.url&&!/^https:\/\/www\.trendyol\.com\//.test(o.url)) delete o.url; if(["yayinda","kaldirilmis","okunamadi"].indexOf(o.sayfa)<0) delete o.sayfa; return o; }
+function products(){
+  var live=(LIVE&&Array.isArray(LIVE.urunler))? LIVE.urunler.map(clean).filter(function(x){return x.id}) : [];
+  var byId={}; live.forEach(function(x){byId[x.id]=x});
+  var out=SEED_PRODUCTS.map(function(p){ var l=byId[p.id]; if(!l) return p;
+    var m=Object.assign({},p); ["sayfa","fiyat","fiyatNot","kontrol"].forEach(function(k){ if(l[k]!==undefined) m[k]=l[k]; });
+    if(l.sayfa==="okunamadi") m.sayfa=p.sayfa; if(l.fiyat==null&&p.fiyat!=null&&l.sayfa!=="kaldirilmis"){ m.fiyat=p.fiyat; m.kontrol=p.kontrol; }
+    if(l.kumas&&!p.kumas) m.kumas=l.kumas; return m; });
+  var seen={}; out.forEach(function(p){seen[p.id]=1});
+  live.forEach(function(l){ if(seen[l.id]) return; seen[l.id]=1;
+    out.push(Object.assign({kat:"Yeni ürün",ad:"Ürün "+l.id,url:TY+"x-p-"+l.id,fiyat:null,kumas:null,otomatik:true}, l)); });
+  (S.extra||[]).forEach(function(e){ if(!seen[e.id]) out.push(e); });
+  return out;
+}
 function prod(id){ return products().filter(function(p){return p.id===id})[0]; }
 function toast(m){ var t=document.createElement("div"); t.className="toast"; t.textContent=m; document.body.appendChild(t); setTimeout(function(){t.remove()},2200); }
 function paintStoreState(){
@@ -185,12 +212,14 @@ function prodOptions(sel){ return products().map(function(p){return '<option val
 
 /* ---------- Kural tabanlı inceleme (kanıt / varsayım / veri bekleniyor) ---------- */
 function review(p){
-  var f=[];
-  if(p.sayfa==="yayinda") f.push(["ok","Kanıt","Ürün sayfası yayında ("+SRC_DATE+" okundu). <a href='"+p.url+"' target='_blank' rel='noopener'>Trendyol'da aç</a>"]);
-  else if(p.sayfa==="kaldirilmis") f.push(["bad","Kanıt","Ürün sayfası 410 (kaldırılmış) döndü — "+SRC_DATE+". Satış yapılamıyor olabilir; satıcı panelinden teyit edin."]);
+  var f=[], pd=p.kontrol||SRC_DATE;
+  if(p.otomatik) f.push(["info","Kanıt","Günlük kontrolde mağazada bulundu, otomatik takibe alındı"+(p.eklendi?" ("+esc(p.eklendi)+")":"")+"."]);
+  if(p.sayfa==="yayinda") f.push(["ok","Kanıt","Ürün sayfası yayında ("+esc(pd)+" okundu). <a href='"+p.url+"' target='_blank' rel='noopener'>Trendyol'da aç</a>"]);
+  else if(p.sayfa==="kaldirilmis") f.push(["bad","Kanıt","Ürün sayfası kaldırılmış görünüyor (404/410) — "+esc(pd)+". Satış yapılamıyor olabilir; satıcı panelinden teyit edin."]);
   else if(p.sayfa==="arama") f.push(["info","Kanıt","Arama sonucunda mağaza ürünü olarak listeleniyor ("+SRC_DATE+"); sayfa ayrıntıları okunmadı. <a href='"+p.url+"' target='_blank' rel='noopener'>Aç</a>"]);
+  else if(p.sayfa==="okunamadi") f.push(["warn","Varsayım","Son kontrolde sayfa okunamadı ("+esc(pd)+")."]);
   else f.push(["mut","Veri bekleniyor","Bu ürün elle eklendi; kaynak girilmedi."]);
-  if(p.fiyat!=null) f.push(["ok","Kanıt","Fiyat "+tl(p.fiyat)+(p.fiyatNot?" ("+esc(p.fiyatNot)+")":"")+" — "+SRC_DATE+"."]);
+  if(p.fiyat!=null) f.push(["ok","Kanıt","Fiyat "+tl(p.fiyat)+(p.fiyatNot?" ("+esc(p.fiyatNot)+")":"")+" — "+esc(pd)+"."]);
   else f.push(["mut","Veri bekleniyor","Güncel fiyat okunmadı; fiyat kıyası ve katkı hesabı için Satış sekmesine girin."]);
   if(p.kumas) f.push(["ok","Kanıt","Kumaş: "+esc(p.kumas)+"."]); else f.push(["warn","Varsayım","Kumaş bileşimi bilinmiyor — teyit gerekli."]);
   if(p.baslikPamuk && p.kumas && /polyester/i.test(p.kumas)) f.push(["warn","Varsayım","Başlıkta “Pamuklu” geçiyor ama karışım %50 polyester. İade/yorum riski olabilir; etiketle teyit edin."]);
@@ -262,10 +291,11 @@ function vOzet(){
       : '<span class="tag t-mut">Veri bekleniyor</span><div class="small muted">Satış sekmesinden en az bir eksiksiz dönem girilince hesaplanır. Tahmin uydurulmaz.</div>')+'</div>';
   h+=rankCard(ps);
   var alarms=ps.filter(function(p){return p.sayfa==="kaldirilmis"});
-  if(alarms.length) h+='<div class="badbox"><b>Dikkat:</b> '+alarms.map(function(p){return esc(p.id)}).join(", ")+' numaralı ürün sayfası kaldırılmış görünüyor (410, '+SRC_DATE+').</div>';
+  if(alarms.length) h+='<div class="badbox"><b>Dikkat:</b> '+alarms.map(function(p){return esc(p.id)}).join(", ")+' numaralı ürün sayfası kaldırılmış görünüyor (son kontrol).</div>';
   var open=t.filter(function(x){return x.s!=="bitti"}).slice(0,3);
   h+='<div class="card"><h3>Sıradaki görevler</h3>'+(open.length? open.map(function(x){return '<div style="padding:6px 0;border-top:1px dashed var(--line)">'+stTag(x.s)+' '+esc(x.b)+'</div>'}).join(""):'<span class="muted">Hepsi tamam.</span>')+
     '<div class="row" style="margin-top:8px"><button class="btn sec sm" onclick="go(\'gorev\')">Tüm görevler</button></div></div>';
+  h+='<div class="small muted" style="margin:0 2px 10px">Ürün listesi son otomatik kontrol: '+(LIVE&&LIVE.guncelleme?esc(LIVE.guncelleme):"henüz yok (ilk kontrol 27.11.2026 11:23)")+'</div>';
   h+='<div class="note">Bu demo internete veri göndermez. Ürün bilgileri Trendyol\'un kamuya açık sayfalarından '+SRC_DATE+' tarihinde okundu; satış rakamları yalnızca sizin girdiklerinizdir.</div>';
   return h;
 }
@@ -426,7 +456,7 @@ function vYedek(){
   '<div class="card"><h3>Yedekten geri yükle</h3><p class="small muted">Mevcut verilerin yerine geçer. Dosya seçin ya da yedek metnini yapıştırın.</p><input type="file" id="imp" accept="application/json,.json"><label for="impTxt">veya yedek metni</label><textarea id="impTxt" placeholder="{ &quot;uygulama&quot;: &quot;mooncover-studio&quot;, ... }"></textarea><div class="row" style="margin-top:8px"><button class="btn sec" onclick="importJson()">Geri yükle</button></div></div>'+
   '<div class="card"><h3>Bu cihazdaki verileri sil</h3><p class="small muted">Önce yedek almanız önerilir.</p><button class="btn danger" id="resetBtn" onclick="resetAll()">Tümünü sil</button></div>'+
   '<div class="card"><h3>Ana ekrana ekle (iPhone)</h3><ol class="small" style="padding-left:18px;margin:0"><li>Bu sayfayı Safari\'de açın.</li><li>Alttaki <b>Paylaş</b> düğmesine dokunun.</li><li><b>Ana Ekrana Ekle</b> → <b>Ekle</b>.</li></ol><p class="small muted">Uygulama bir kez açıldıktan sonra internet olmadan da açılır (çevrimdışı önbellek).</p></div>'+
-  '<div class="small muted" style="text-align:center;margin:8px 0">Mooncover AI Studio V1.1 · Klod Baba · '+SRC_DATE+'</div>';
+  '<div class="small muted" style="text-align:center;margin:8px 0">Mooncover AI Studio V1.2 · Klod Baba · '+SRC_DATE+'</div>';
 }
 function backupText(){ return JSON.stringify(Object.assign({uygulama:"mooncover-studio", disaAktarim:new Date().toISOString()}, S), null, 2); }
 function showJson(){
@@ -482,7 +512,7 @@ document.addEventListener("input",function(e){
   if(t.dataset.note){ S.notes[t.dataset.note]=t.value; save(); }
   if(t.dataset.tnote){ S.tasks[t.dataset.tnote]=Object.assign({},S.tasks[t.dataset.tnote],{not:t.value}); save(); }
 });
-render();
+render(); loadLive();
 if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")){ try{ navigator.serviceWorker.register("sw.js").catch(function(){}); }catch(e){} }
 </script>
 </body>

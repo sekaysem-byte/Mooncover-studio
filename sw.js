@@ -1,5 +1,5 @@
 /* Mooncover AI Studio — çevrimdışı önbellek. Veri göndermez; yalnız uygulama dosyalarını saklar. */
-var CACHE = "mooncover-v1-1-2026-11-26";
+var CACHE = "mooncover-v1-2-2026-11-26";
 var FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-180.png", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));
@@ -11,6 +11,12 @@ self.addEventListener("activate", function (e) {
 });
 self.addEventListener("fetch", function (e) {
   if (e.request.method !== "GET" || new URL(e.request.url).origin !== self.location.origin) return;
+  if (new URL(e.request.url).pathname.endsWith("/urunler.json")) {
+    e.respondWith(fetch(e.request).then(function (r) {
+      var c = r.clone(); caches.open(CACHE).then(function (k) { k.put(e.request, c); }); return r;
+    }).catch(function () { return caches.match(e.request); }));
+    return;
+  }
   e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(function (hit) {
     return hit || fetch(e.request).catch(function () { return caches.match("./index.html"); });
   }));
