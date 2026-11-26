@@ -2,7 +2,7 @@
 
 Mooncover Trendyol mağazası için ürün inceleme ve satış analizi paneli. iPhone Safari'de **Paylaş → Ana Ekrana Ekle** ile uygulama gibi çalışır.
 
-**Canlı:** https://sekaysem-byte.github.io/mooncover-studio/
+**Canlı:** https://sekaysem-byte.github.io/Mooncover-studio/
 
 ## Ne yapar
 - 9 ürün için kanıt / varsayım / veri bekleniyor ayrımlı inceleme (kaynak: kamuya açık Trendyol sayfaları, 26.11.2026)
